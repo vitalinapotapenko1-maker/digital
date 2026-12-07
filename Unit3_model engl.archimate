@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="AddFab - digital twin of the production cell" id="id-model-addfab" version="5.0.0">
+  <folder name="Strategy" id="id-folder-strategy" type="strategy"/>
+  <folder name="Business" id="id-folder-business" type="business">
+    <element xsi:type="archimate:BusinessActor" name="Operator" id="id-b1">
+      <documentation>Runs the cell and approves irreversible actions.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessActor" name="Maintenance technician" id="id-b2">
+      <documentation>Carries out work orders and confirms the tasks.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessActor" name="Supervisor" id="id-b3">
+      <documentation>Follows the indicators and plans the orders.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessActor" name="Customer" id="id-b4">
+      <documentation>Receives the parts and the quality and emissions record.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Predictive printer maintenance" id="id-b5">
+      <documentation>The process modelled in BPMN: evaluate the deviation, decide on the action, raise a work order.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Part quality inspection" id="id-b6">
+      <documentation>Imaging of the finished part and classification of surface defects.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Invoicing and ESG report" id="id-b7">
+      <documentation>Allocation of energy use and emissions to the order.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessService" name="Predictive maintenance service" id="id-b8"/>
+    <element xsi:type="archimate:BusinessService" name="Quality monitoring service" id="id-b9"/>
+    <element xsi:type="archimate:BusinessService" name="Energy reporting service" id="id-b10"/>
+    <element xsi:type="archimate:BusinessObject" name="Work order" id="id-b11"/>
+    <element xsi:type="archimate:BusinessObject" name="Customer order" id="id-b12"/>
+  </folder>
+  <folder name="Application" id="id-folder-application" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="Collection service (edge)" id="id-a1">
+      <documentation>Filters and aggregates telemetry, checks ranges, adds a timestamp.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Printer twin (instance)" id="id-a2">
+      <documentation>One instance per machine; thermal model, wear model, state observer.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Analytics module" id="id-a3">
+      <documentation>Evaluates residuals, rules and classification, and produces recommendations.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Quality inspection module" id="id-a4">
+      <documentation>A convolutional network classifying surface defects from images.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Maintenance planner" id="id-a5">
+      <documentation>Creates and tracks work orders from RUL and risk.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="AAS server" id="id-a6">
+      <documentation>Exposes the submodels defined by IEC 63278 over REST.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Operations dashboard" id="id-a7">
+      <documentation>Interfaces for the operator, the technician and the supervisor.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationService" name="Anomaly detection" id="id-s1"/>
+    <element xsi:type="archimate:ApplicationService" name="Remaining useful life prediction" id="id-s2"/>
+    <element xsi:type="archimate:ApplicationService" name="State visualisation" id="id-s3"/>
+    <element xsi:type="archimate:ApplicationService" name="AAS interface" id="id-s4"/>
+    <element xsi:type="archimate:DataObject" name="Telemetry" id="id-d1">
+      <documentation>Time series from the sensors, 1 Hz.</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Twin state" id="id-d2">
+      <documentation>Model prediction, residual, control mode.</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Wear model" id="id-d3">
+      <documentation>Wear index and RUL per machine.</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Part image" id="id-d4">
+      <documentation>Image record from the inspection station.</documentation>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-folder-technology" type="technology">
+    <element xsi:type="archimate:Device" name="FDM printer P1 to P12" id="id-t1">
+      <documentation>Twelve machines with a control board and sensors.</documentation>
+    </element>
+    <element xsi:type="archimate:Device" name="Quality inspection camera" id="id-t2">
+      <documentation>A 5 Mpx camera above the inspection station.</documentation>
+    </element>
+    <element xsi:type="archimate:Device" name="Power meter" id="id-t3">
+      <documentation>Measures active power draw per machine.</documentation>
+    </element>
+    <element xsi:type="archimate:Node" name="Edge PC in the workshop" id="id-t4">
+      <documentation>An industrial PC with containers for the collection service and the broker.</documentation>
+    </element>
+    <element xsi:type="archimate:Node" name="Twin server" id="id-t5">
+      <documentation>A server with the twin instances, analytics and databases.</documentation>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="OT network (VLAN 20)" id="id-t6">
+      <documentation>A separate production network with no direct access from the internet.</documentation>
+    </element>
+    <element xsi:type="archimate:SystemSoftware" name="Docker" id="id-t7"/>
+    <element xsi:type="archimate:SystemSoftware" name="Mosquitto MQTT" id="id-t8"/>
+    <element xsi:type="archimate:SystemSoftware" name="InfluxDB" id="id-t9"/>
+    <element xsi:type="archimate:SystemSoftware" name="PostgreSQL" id="id-t10"/>
+    <element xsi:type="archimate:TechnologyService" name="MQTT/TLS telemetry transfer" id="id-t11"/>
+    <element xsi:type="archimate:TechnologyService" name="Time-series persistence" id="id-t12"/>
+    <element xsi:type="archimate:Artifact" name="Twin container" id="id-t13">
+      <documentation>A Docker image with the models and the analytics.</documentation>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-folder-motivation" type="motivation">
+    <element xsi:type="archimate:Driver" name="Unplanned downtime and scrap" id="id-m1">
+      <documentation>The main reason for the project: 6.5 h of downtime per machine per month and an 11 % scrap rate.</documentation>
+    </element>
+    <element xsi:type="archimate:Goal" name="Scrap rate below 6 %" id="id-m2">
+      <documentation>Measured as the share of scrapped jobs in the total number of print jobs.</documentation>
+    </element>
+    <element xsi:type="archimate:Goal" name="Unplanned downtime below 3 h per month" id="id-m3">
+      <documentation>Measured as the sum of unplanned downtime per machine per month.</documentation>
+    </element>
+    <element xsi:type="archimate:Requirement" name="Operator alerted within 2 minutes" id="id-m4">
+      <documentation>Median time from the onset of a deviation to the prompt shown to the operator.</documentation>
+    </element>
+    <element xsi:type="archimate:Principle" name="A human decides on irreversible action" id="id-m5">
+      <documentation>Only reversible, low-cost actions are carried out automatically.</documentation>
+    </element>
+  </folder>
+  <folder name="Implementation &amp; Migration" id="id-folder-implementation_migration" type="implementation_migration"/>
+  <folder name="Other" id="id-folder-other" type="other"/>
+  <folder name="Relations" id="id-folder-relations" type="relations">
+    <element xsi:type="archimate:InfluenceRelationship" id="id-rel-001" source="id-m2" target="id-m1"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="id-rel-002" source="id-m3" target="id-m1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-003" source="id-m4" target="id-m2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-004" source="id-m5" target="id-m3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-005" source="id-b8" target="id-m3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-006" source="id-b9" target="id-m2"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-007" source="id-b1" target="id-b5"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-008" source="id-b2" target="id-b5"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-009" source="id-b1" target="id-b6"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-010" source="id-b3" target="id-b7"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-011" source="id-b5" target="id-b8"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-012" source="id-b6" target="id-b9"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-013" source="id-b7" target="id-b10"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-014" source="id-b8" target="id-b2"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-015" source="id-b9" target="id-b4"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-016" source="id-b10" target="id-b4"/>
+    <element xsi:type="archimate:AccessRelationship" name="writes" id="id-rel-017" source="id-b5" target="id-b11"/>
+    <element xsi:type="archimate:AccessRelationship" name="reads" id="id-rel-018" source="id-b7" target="id-b12"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-019" source="id-a3" target="id-s1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-020" source="id-a2" target="id-s2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-021" source="id-a7" target="id-s3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-022" source="id-a6" target="id-s4"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-023" source="id-s1" target="id-b5"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-024" source="id-s2" target="id-b5"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-025" source="id-s3" target="id-b5"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-026" source="id-s4" target="id-b7"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-027" source="id-a1" target="id-a2"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-028" source="id-a2" target="id-a3"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-029" source="id-a4" target="id-b6"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-030" source="id-a5" target="id-b5"/>
+    <element xsi:type="archimate:AccessRelationship" name="writes" id="id-rel-031" source="id-a1" target="id-d1"/>
+    <element xsi:type="archimate:AccessRelationship" name="writes" id="id-rel-032" source="id-a2" target="id-d2"/>
+    <element xsi:type="archimate:AccessRelationship" name="writes" id="id-rel-033" source="id-a2" target="id-d3"/>
+    <element xsi:type="archimate:AccessRelationship" name="reads" id="id-rel-034" source="id-a3" target="id-d2"/>
+    <element xsi:type="archimate:AccessRelationship" name="reads" id="id-rel-035" source="id-a4" target="id-d4"/>
+    <element xsi:type="archimate:AccessRelationship" name="writes" id="id-rel-036" source="id-a5" target="id-b11"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-037" source="id-t1" target="id-t4"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-038" source="id-t2" target="id-t4"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-039" source="id-t3" target="id-t4"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-040" source="id-t8" target="id-t11"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-041" source="id-t9" target="id-t12"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-042" source="id-t6" target="id-t11"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-043" source="id-t11" target="id-a1"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-044" source="id-t11" target="id-a2"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-045" source="id-t12" target="id-a2"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-046" source="id-t4" target="id-a1"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-047" source="id-t4" target="id-t8"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-048" source="id-t5" target="id-a2"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-049" source="id-t5" target="id-a3"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-050" source="id-t5" target="id-a5"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-051" source="id-t5" target="id-a6"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-052" source="id-t5" target="id-a7"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-053" source="id-t5" target="id-t7"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-054" source="id-t5" target="id-t9"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="id-rel-055" source="id-t5" target="id-t10"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-056" source="id-t13" target="id-a2"/>
+  </folder>
+  <folder name="Views" id="id-folder-diagrams" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="1 Motivation" id="id-view-1">
+      <child xsi:type="archimate:DiagramObject" id="id-v1-m1" targetConnections="id-v1-c01 id-v1-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-m1">
+        <bounds x="24" y="24" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v1-m2" targetConnections="id-v1-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-m2">
+        <bounds x="24" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v1-c01" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v1-m2" target="id-v1-m1" archimateRelationship="id-rel-001">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v1-m3" targetConnections="id-v1-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-m3">
+        <bounds x="224" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v1-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v1-m3" target="id-v1-m1" archimateRelationship="id-rel-002">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v1-m4" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-m4">
+        <bounds x="24" y="286" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v1-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v1-m4" target="id-v1-m2" archimateRelationship="id-rel-003">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v1-m5" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-m5">
+        <bounds x="224" y="286" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v1-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v1-m5" target="id-v1-m3" archimateRelationship="id-rel-004">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="2 Business layer" id="id-view-2">
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b1" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b1">
+        <bounds x="24" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c01" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b1" target="id-v2-b5" archimateRelationship="id-rel-007">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b1" target="id-v2-b6" archimateRelationship="id-rel-009">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b2" targetConnections="id-v2-c08" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b2">
+        <bounds x="224" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b2" target="id-v2-b5" archimateRelationship="id-rel-008">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b3" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b3">
+        <bounds x="424" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b3" target="id-v2-b7" archimateRelationship="id-rel-010">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b4" targetConnections="id-v2-c09 id-v2-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b4">
+        <bounds x="624" y="24" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b5" targetConnections="id-v2-c01 id-v2-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b5">
+        <bounds x="24" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b5" target="id-v2-b8" archimateRelationship="id-rel-011">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c11" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b5" target="id-v2-b11" archimateRelationship="id-rel-017">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b6" targetConnections="id-v2-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b6">
+        <bounds x="224" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b6" target="id-v2-b9" archimateRelationship="id-rel-012">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b7" targetConnections="id-v2-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b7">
+        <bounds x="424" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b7" target="id-v2-b10" archimateRelationship="id-rel-013">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c12" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b7" target="id-v2-b12" archimateRelationship="id-rel-018">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b8" targetConnections="id-v2-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b8">
+        <bounds x="60" y="240" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c08" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b8" target="id-v2-b2" archimateRelationship="id-rel-014">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b9" targetConnections="id-v2-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b9">
+        <bounds x="424" y="432" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c09" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b9" target="id-v2-b4" archimateRelationship="id-rel-015">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b10" targetConnections="id-v2-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b10">
+        <bounds x="504" y="324" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v2-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v2-b10" target="id-v2-b4" archimateRelationship="id-rel-016">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b11" targetConnections="id-v2-c11" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b11">
+        <bounds x="-109" y="408" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v2-b12" targetConnections="id-v2-c12" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-b12">
+        <bounds x="224" y="417" width="170" height="61"/>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="3 Application layer" id="id-view-3">
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a1" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a1">
+        <bounds x="24" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a1" target="id-v3-a2" archimateRelationship="id-rel-027">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a1" target="id-v3-d1" archimateRelationship="id-rel-031">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a2" targetConnections="id-v3-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a2">
+        <bounds x="224" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a2" target="id-v3-s2" archimateRelationship="id-rel-020">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a2" target="id-v3-a3" archimateRelationship="id-rel-028">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c08" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a2" target="id-v3-d2" archimateRelationship="id-rel-032">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c09" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a2" target="id-v3-d3" archimateRelationship="id-rel-033">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a3" targetConnections="id-v3-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a3">
+        <bounds x="480" y="12" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c01" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a3" target="id-v3-s1" archimateRelationship="id-rel-019">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a3" target="id-v3-d2" archimateRelationship="id-rel-034">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a4" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a4">
+        <bounds x="756" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c11" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a4" target="id-v3-d4" archimateRelationship="id-rel-035">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a5" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a5">
+        <bounds x="24" y="155" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a6" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a6">
+        <bounds x="224" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a6" target="id-v3-s4" archimateRelationship="id-rel-022">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-a7" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-a7">
+        <bounds x="552" y="95" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v3-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v3-a7" target="id-v3-s3" archimateRelationship="id-rel-021">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-s1" targetConnections="id-v3-c01" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-s1">
+        <bounds x="24" y="286" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-s2" targetConnections="id-v3-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-s2">
+        <bounds x="224" y="286" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-s3" targetConnections="id-v3-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-s3">
+        <bounds x="660" y="215" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-s4" targetConnections="id-v3-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-s4">
+        <bounds x="684" y="286" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-d1" targetConnections="id-v3-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-d1">
+        <bounds x="24" y="417" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-d2" targetConnections="id-v3-c08 id-v3-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-d2">
+        <bounds x="300" y="396" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-d3" targetConnections="id-v3-c09" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-d3">
+        <bounds x="515" y="417" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v3-d4" targetConnections="id-v3-c11" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-d4">
+        <bounds x="780" y="408" width="170" height="61"/>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="4 Technology layer" id="id-view-4">
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t1" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t1">
+        <bounds x="24" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c01" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t1" target="id-v4-t4" archimateRelationship="id-rel-037">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t2" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t2">
+        <bounds x="224" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c02" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t2" target="id-v4-t4" archimateRelationship="id-rel-038">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t3" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t3">
+        <bounds x="424" y="24" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t3" target="id-v4-t4" archimateRelationship="id-rel-039">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t4" targetConnections="id-v4-c01 id-v4-c02 id-v4-c03" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t4">
+        <bounds x="24" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t4" target="id-v4-t8" archimateRelationship="id-rel-047">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t5" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t5">
+        <bounds x="224" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c08" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t5" target="id-v4-t7" archimateRelationship="id-rel-053">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c09" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t5" target="id-v4-t9" archimateRelationship="id-rel-054">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t5" target="id-v4-t10" archimateRelationship="id-rel-055">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t6" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t6">
+        <bounds x="424" y="155" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t6" target="id-v4-t11" archimateRelationship="id-rel-042">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t7" targetConnections="id-v4-c08" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t7">
+        <bounds x="24" y="286" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t8" targetConnections="id-v4-c07" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t8">
+        <bounds x="224" y="286" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c04" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t8" target="id-v4-t11" archimateRelationship="id-rel-040">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t9" targetConnections="id-v4-c09" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t9">
+        <bounds x="424" y="286" width="170" height="61"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-v4-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" source="id-v4-t9" target="id-v4-t12" archimateRelationship="id-rel-041">
+          <feature name="nameVisible" value="true"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t10" targetConnections="id-v4-c10" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t10">
+        <bounds x="624" y="286" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t11" targetConnections="id-v4-c04 id-v4-c06" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t11">
+        <bounds x="24" y="417" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t12" targetConnections="id-v4-c05" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t12">
+        <bounds x="224" y="417" width="170" height="61"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-v4-t13" font="1|Segoe UI|9.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Segoe UI" archimateElement="id-t13">
+        <bounds x="424" y="417" width="170" height="61"/>
+      </child>
+    </element>
+  </folder>
+</archimate:model>
